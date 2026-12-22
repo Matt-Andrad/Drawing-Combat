@@ -1,0 +1,45 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Drawing &amp; Combat{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/logo.png' %}">
+  <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  {% block cabecalho %}{% endblock %}
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% if user.is_authenticated %}
+  <header class="topo">
+    <a class="marca" href="{% url 'personagens' %}"><img src="{% static 'img/logo.png' %}" alt="Drawing &amp; Combat"></a>
+    <span class="vazio"></span>
+    {% if carteira %}
+    <div class="moedas" id="moedas" aria-label="Suas moedas">
+      <span class="moeda" title="Prata: vale no mercado e nos consumíveis">{{ carteira.prata }} prata</span>
+      <span class="moeda ouro" title="Ouro: só serve para girar a roleta">{{ carteira.ouro }} ouro</span>
+    </div>
+    {% endif %}
+    <form class="sair" method="post" action="{% url 'sair' %}">{% csrf_token %}<button class="botao pequeno azul" type="submit">Sair</button></form>
+  </header>
+  {% endif %}
+
+  {% if personagem %}
+  <nav class="abas" aria-label="Seções de {{ personagem.nome }}">
+    <span class="quem">{{ personagem.nome }} <a href="{% url 'personagens' %}">trocar</a></span>
+    <a class="aba" href="{% url 'ficha' personagem.pk %}" {% if aba == 'ficha' %}aria-current="page"{% endif %}>Ficha</a>
+    <a class="aba" href="{% url 'mochila' personagem.pk %}" {% if aba == 'mochila' %}aria-current="page"{% endif %}>Mochila</a>
+    <a class="aba" href="{% url 'roleta' personagem.pk %}" {% if aba == 'roleta' %}aria-current="page"{% endif %}>Roleta</a>
+    <a class="aba" href="{% url 'dungeon' personagem.pk %}" {% if aba == 'dungeon' %}aria-current="page"{% endif %}>Dungeon</a>
+  </nav>
+  {% endif %}
+
+  <main class="{% block classe_main %}{% endblock %}">
+    {% for m in messages %}
+      <p class="aviso {{ m.tags }}" role="status">{{ m }}</p>
+    {% endfor %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  {% block rodape %}{% endblock %}
+</body>
+</html>

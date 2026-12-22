@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Dungeon · Drawing &amp; Combat{% endblock %}
+{% block conteudo %}
+<h1 class="titulo-pagina">A dungeon</h1>
+<p>Três andares, cada um mais perigoso. Depois de vencer um andar você escolhe: descer mais ou voltar à superfície com o que ganhou.</p>
+
+<div class="descida">
+  {% for andar in andares %}
+  <article class="andar {% if andar.numero == andares|length %}chefe{% endif %}">
+    <div class="numero" aria-hidden="true">{{ andar.numero }}</div>
+    <div class="papel">
+      <h2 style="margin-bottom:2px">{{ andar.nome }}</h2>
+      <p class="recompensa" style="margin:0">
+        {% if andar.numero == 1 %}Um inimigo fácil.{% elif andar.numero == 2 %}Um inimigo médio.{% else %}Um chefe.{% endif %}
+        Prêmio: {{ andar.prata }} prata{% if andar.ouro %}, {{ andar.ouro }} de ouro{% endif %} e {{ andar.qtd_consumiveis }} consumível{{ andar.qtd_consumiveis|pluralize:"is" }}.
+      </p>
+      <div class="bichos">
+        {% for i in andar.inimigos_lista %}<img src="{% static i.sprite_url %}" alt="{{ i.nome }}" title="{{ i.nome }}">{% endfor %}
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<section class="papel fita" style="max-width:640px">
+  <h2>Antes de descer</h2>
+  <p class="pequeno" style="margin-bottom:6px">
+    Vida {{ valores.vida }} · Mana {{ valores.mana }} · Ataque {{ valores.ataque_fisico }}/{{ valores.ataque_magico }} · Defesa {{ valores.defesa_fisica }}/{{ valores.defesa_magica }}
+  </p>
+  <p class="pequeno" style="margin-bottom:6px">
+    Na mão: <b>{% if arma %}{{ arma.nome }}{% else %}nada{% endif %}</b> · Habilidades: {% for e in escolhidas %}{{ e.habilidade.nome }}{% if not forloop.last %}, {% endif %}{% empty %}só Atacar{% endfor %}.
+    <a href="{% url 'mochila' personagem.pk %}">Mudar</a>
+  </p>
+  <p class="pequeno suave">Você começa cada expedição com vida e mana cheias. Se perder, volta ferido e precisa da Cabana da Curandeira antes de entrar de novo, e pode perder {{ perda_pct }}% da prata. Se um chefe vencer você, pode levar uma arma guardada na mochila.</p>
+  {% if ferido %}
+    <p class="aviso erro">{{ personagem.nome }} está ferido.</p>
+    <a class="botao" href="{% url 'curandeira' personagem.pk %}">Ir à Cabana da Curandeira</a>
+  {% else %}
+    <form method="post" action="{% url 'dungeon_iniciar' personagem.pk %}">{% csrf_token %}
+      <button class="botao grande" type="submit">Entrar na dungeon</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

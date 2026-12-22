@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Excluir {{ personagem.nome }} · Drawing &amp; Combat{% endblock %}
+{% block classe_main %}estreito{% endblock %}
+{% block conteudo %}
+<section class="papel fita">
+  <h1>Excluir {{ personagem.nome }}?</h1>
+  <p>Isso apaga o personagem, as armas dele e os desenhos que você fez nelas. Não dá para desfazer. Suas moedas ficam com você.</p>
+  <form method="post" class="linha">
+    {% csrf_token %}
+    <button class="botao perigo" type="submit">Excluir para sempre</button>
+    <a class="botao azul" href="{% url 'ficha' personagem.pk %}">Voltar</a>
+  </form>
+</section>
+{% endblock %}

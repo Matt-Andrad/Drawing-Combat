@@ -1,0 +1,106 @@
+{% load static %}
+<section id="arena" class="papel arena" aria-label="Arena de combate">
+  <p class="pequeno suave" style="margin:0">Andar {{ expedicao.andar_atual }} de {{ andares_total }}{% if inimigo_modelo.chefe %} · chefe{% endif %}</p>
+  {% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+
+  <div class="placar">
+    <div>
+      <div class="nome">{{ personagem.nome }}</div>
+      <div class="barra vida {% if vida_pct < 25 %}baixa{% elif vida_pct < 50 %}meia{% endif %}" role="progressbar" aria-label="Vida" aria-valuemin="0" aria-valuemax="{{ jogador.vida_max }}" aria-valuenow="{{ jogador.vida }}"><i style="width: {{ vida_pct }}%"></i></div>
+      <div class="numeros">Vida {{ jogador.vida }}/{{ jogador.vida_max }}</div>
+      <div class="barra mana fina" role="progressbar" aria-label="Mana" aria-valuemin="0" aria-valuemax="{{ jogador.mana_max }}" aria-valuenow="{{ jogador.mana }}"><i style="width: {{ mana_pct }}%"></i></div>
+      <div class="numeros">Mana {{ jogador.mana }}/{{ jogador.mana_max }}</div>
+      <div class="etiquetas">{% for e in etiquetas_jogador %}<span class="etiqueta">{{ e }}</span>{% endfor %}</div>
+    </div>
+    <div class="inimigo-lado">
+      <div class="nome">{{ inimigo.nome }}</div>
+      <div class="barra vida {% if inimigo_pct < 25 %}baixa{% elif inimigo_pct < 50 %}meia{% endif %}" role="progressbar" aria-label="Vida do inimigo" aria-valuemin="0" aria-valuemax="{{ inimigo.vida_max }}" aria-valuenow="{{ inimigo.vida }}"><i style="width: {{ inimigo_pct }}%"></i></div>
+      <div class="numeros">Vida {{ inimigo.vida }}/{{ inimigo.vida_max }}</div>
+      <div class="etiquetas">{% for e in etiquetas_inimigo %}<span class="etiqueta alerta">{{ e }}</span>{% endfor %}</div>
+    </div>
+  </div>
+
+  <div class="palco">
+    <div class="lutador heroi {% if jogador.vida <= 0 %}derrotado{% endif %}">
+      <img class="corpo" src="{% static personagem.sprite.url %}" alt="{{ personagem.nome }}">
+      {% if arma %}<img class="arma" src="{{ arma.imagem_url }}" alt="{{ arma.nome }}">{% endif %}
+    </div>
+    <div class="lutador {% if inimigo.vida <= 0 %}derrotado{% endif %}">
+      <img class="corpo" src="{% static inimigo_modelo.sprite_url %}" alt="{{ inimigo.nome }}">
+    </div>
+  </div>
+
+  <ul class="relato" aria-label="O que aconteceu">
+    {% for linha in relato %}<li {% if forloop.revcounter <= novas %}class="nova"{% endif %}>{{ linha }}</li>{% endfor %}
+  </ul>
+
+  {% if ativo %}
+  <form hx-post="{% url 'luta_agir' personagem.pk %}" hx-target="#arena" hx-swap="outerHTML" hx-disabled-elt="find button">
+    <input type="hidden" name="turno" value="{{ turno }}">
+    <span class="rotulo">Sua jogada</span>
+    <div class="notas">
+      {% for a in acoes %}
+        {% if a.milagre %}
+          <div class="nota-par">
+            <button class="nota" type="submit" name="acao" value="{{ a.chave }}:dano" {% if a.sem_mana %}disabled{% endif %}>{{ a.nome }}: dano<span class="mana">{{ a.custo }} mana</span><small>Ataque enorme.</small></button>
+            <button class="nota" type="submit" name="acao" value="{{ a.chave }}:cura" {% if a.sem_mana %}disabled{% endif %}>{{ a.nome }}: cura<span class="mana">{{ a.custo }} mana</span><small>Recupera metade da vida.</small></button>
+          </div>
+        {% else %}
+          <button class="nota" type="submit" name="acao" value="{{ a.chave }}" {% if a.sem_mana %}disabled{% endif %}>{{ a.nome }}{% if a.custo %}<span class="mana">{{ a.custo }} mana</span>{% endif %}<small>{{ a.descricao }}</small></button>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% if consumiveis %}
+      <span class="rotulo">Consumíveis</span>
+      <div class="notas">
+        {% for c in consumiveis %}
+          <button class="nota" type="submit" name="acao" value="item:{{ c.consumivel.chave }}">{{ c.consumivel.nome }} ×{{ c.quantidade }}<small>{% if c.consumivel.tipo == "vida" %}+{{ c.consumivel.valor_efeito }} de vida{% elif c.consumivel.tipo == "mana" %}+{{ c.consumivel.valor_efeito }} de mana{% else %}+{{ c.consumivel.valor_efeito }} de ataque até o fim da luta{% endif %}</small></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </form>
+
+  {% elif combate.resultado == "vitoria" %}
+  <div class="resultado">
+    <h2>Você venceu!</h2>
+    <ul class="butim">
+      <li>{{ inimigo.nome }} foi derrotado: +{{ combate.xp_ganho }} de experiência</li>
+      {% if combate.recompensa.prata %}<li>+{{ combate.recompensa.prata }} prata</li>{% endif %}
+      {% if combate.recompensa.ouro %}<li>+{{ combate.recompensa.ouro }} de ouro</li>{% endif %}
+      {% for nome, qtd in combate.recompensa.consumiveis.items %}<li>{{ nome }} ×{{ qtd }}</li>{% endfor %}
+    </ul>
+    {% if combate.recompensa.niveis %}
+      <p class="sobe">Subiu {{ combate.recompensa.niveis }} nível{{ combate.recompensa.niveis|pluralize:"is" }}! Há pontos esperando na ficha.</p>
+    {% endif %}
+    {% if expedicao.status == "entre_andares" %}
+      <div class="linha" style="justify-content:center">
+        <form method="post" action="{% url 'dungeon_avancar' personagem.pk %}">{% csrf_token %}<button class="botao grande" type="submit">Descer para o próximo andar</button></form>
+        <form method="post" action="{% url 'dungeon_voltar' personagem.pk %}">{% csrf_token %}<button class="botao azul" type="submit">Voltar à superfície</button></form>
+      </div>
+      <p class="pequeno suave" style="margin-top:10px">A vida e a mana que sobraram continuam com você no próximo andar.</p>
+    {% else %}
+      <p>Você limpou a dungeon inteira!</p>
+      <div class="linha" style="justify-content:center">
+        <a class="botao grande" href="{% url 'ficha' personagem.pk %}">Ver minha ficha</a>
+        <a class="botao azul" href="{% url 'roleta' personagem.pk %}">Ir à roleta</a>
+      </div>
+    {% endif %}
+  </div>
+
+  {% else %}
+  <div class="resultado">
+    <h2>Você caiu...</h2>
+    <ul class="butim">
+      {% if combate.recompensa.perdeu_prata %}<li>Perdeu {{ combate.recompensa.perdeu_prata }} prata</li>{% else %}<li>Não perdeu prata</li>{% endif %}
+      {% if combate.recompensa.perdeu_item %}<li>O chefe levou: {{ combate.recompensa.perdeu_item }}</li>{% endif %}
+    </ul>
+    <a class="botao grande" href="{% url 'curandeira' personagem.pk %}">Ir à Cabana da Curandeira</a>
+  </div>
+  {% endif %}
+</section>
+{% if parcial and carteira %}
+<div class="moedas" id="moedas" aria-label="Suas moedas" hx-swap-oob="true">
+  <span class="moeda" title="Prata: vale no mercado e nos consumíveis">{{ carteira.prata }} prata</span>
+  <span class="moeda ouro" title="Ouro: só serve para girar a roleta">{{ carteira.ouro }} ouro</span>
+</div>
+{% endif %}

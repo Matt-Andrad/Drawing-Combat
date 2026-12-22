@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Desenhar {{ equipamento.nome }} · Drawing &amp; Combat{% endblock %}
+{% block cabecalho %}
+<script src="{% static 'vendor/fabric.min.js' %}" defer></script>
+<script src="{% static 'js/desenho.js' %}" defer></script>
+{% endblock %}
+{% block conteudo %}
+<h1 class="titulo-pagina">Desenhe: {{ equipamento.nome }}</h1>
+<p>É só visual: o desenho não muda o poder da arma. Ele aparece na mão do seu personagem durante as lutas. O contorno cinza é só um guia e não vai para o desenho.</p>
+
+<div class="oficina"
+     id="oficina"
+     data-salvar="{% url 'desenho_salvar' personagem.pk equipamento.pk %}"
+     data-tracos="{% if equipamento.arte %}{% url 'desenho_json' personagem.pk equipamento.pk %}{% endif %}"
+     data-voltar="{% url 'mochila' personagem.pk %}">
+  <div class="ferramentas papel">
+    <div>
+      <span class="rotulo" id="rot-lapis">Lápis</span>
+      <div class="lapis" id="lapis" role="group" aria-labelledby="rot-lapis"></div>
+    </div>
+    <div>
+      <span class="rotulo" id="rot-grossura">Espessura</span>
+      <div class="espessuras" id="espessuras" role="group" aria-labelledby="rot-grossura">
+        <button type="button" data-largura="3" aria-label="Fina"><i style="width:4px;height:4px"></i></button>
+        <button type="button" data-largura="8" aria-label="Média" aria-pressed="true"><i style="width:9px;height:9px"></i></button>
+        <button type="button" data-largura="16" aria-label="Grossa"><i style="width:17px;height:17px"></i></button>
+      </div>
+    </div>
+    <div class="linha">
+      <button class="botao pequeno azul" type="button" id="borracha" aria-pressed="false">Borracha</button>
+      <button class="botao pequeno azul" type="button" id="desfazer">Desfazer</button>
+      <button class="botao pequeno azul" type="button" id="refazer">Refazer</button>
+      <button class="botao pequeno perigo" type="button" id="limpar">Limpar tudo</button>
+    </div>
+    <button class="botao verde" type="button" id="salvar">Salvar desenho</button>
+    <p class="estado-desenho" id="estado" role="status" aria-live="polite"></p>
+    <a class="botao link" href="{% url 'mochila' personagem.pk %}">Voltar à mochila</a>
+  </div>
+
+  <div class="folha-wrap" id="folha">
+    <img class="guia" src="{% static equipamento.item_modelo.sprite_padrao_url %}" alt="">
+    <canvas id="tela" width="512" height="512" aria-label="Folha de desenho"></canvas>
+  </div>
+</div>
+{% endblock %}

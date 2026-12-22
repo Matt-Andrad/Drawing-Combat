@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Mochila de {{ personagem.nome }} · Drawing &amp; Combat{% endblock %}
+{% block cabecalho %}<script src="{% static 'js/mochila.js' %}" defer></script>{% endblock %}
+{% block conteudo %}
+<h1 class="titulo-pagina">Mochila</h1>
+<p>São duas mãos. Uma arma de duas mãos ocupa as duas. Ao equipar uma arma nova que não cabe, a mais antiga volta para a mochila.</p>
+
+<h2>Nas mãos</h2>
+<div class="grade">
+  {% for eq in equipados %}{% include "itens/_item.html" %}{% empty %}<p class="suave">Nada equipado. Equipe uma arma abaixo.</p>{% endfor %}
+</div>
+
+<div class="espaco"></div>
+<h2>Guardadas</h2>
+<div class="grade">
+  {% for eq in guardados %}{% include "itens/_item.html" %}{% empty %}<p class="suave">Nada por aqui. Gire a <a href="{% url 'roleta' personagem.pk %}">roleta</a> para ganhar novas armas.</p>{% endfor %}
+</div>
+
+<div class="espaco"></div>
+<section class="papel" id="habilidades">
+  <h2>Habilidades</h2>
+  <p>Escolha até {{ max_habilidades }}. <b>Atacar</b> sempre está disponível e não ocupa vaga. Elas vêm das armas que você está segurando e da sua classe.</p>
+  <form method="post" action="{% url 'habilidades' personagem.pk %}" id="form-habilidades" data-max="{{ max_habilidades }}">
+    {% csrf_token %}
+    {% for d in ativas %}
+      <label class="escolha-hab">
+        <input type="checkbox" name="habilidade" value="{{ d.habilidade.pk }}" {% if d.habilidade.pk in escolhidas %}checked{% endif %}>
+        <span><b>{{ d.habilidade.nome }}</b>{% if d.habilidade.custo_mana %} · {{ d.habilidade.custo_mana }} mana{% endif %}
+          <small>{{ d.habilidade.descricao }} ({% if d.equipamento %}{{ d.equipamento.nome }}{% else %}{{ personagem.classe.nome }}{% endif %})</small></span>
+      </label>
+    {% empty %}
+      <p class="suave">Nenhuma habilidade ativa. Equipe uma arma.</p>
+    {% endfor %}
+    <p class="pequeno" id="contagem-hab" aria-live="polite"></p>
+    <button class="botao" type="submit">Salvar habilidades</button>
+  </form>
+  {% if passivas %}
+    <h3 style="margin-top:18px">Sempre ligadas</h3>
+    <ul class="habs">
+      {% for d in passivas %}<li><b>{{ d.habilidade.nome }}</b> <span class="suave">{{ d.habilidade.descricao }}</span></li>{% endfor %}
+    </ul>
+  {% endif %}
+</section>
+
+<div class="espaco"></div>
+<section class="papel">
+  <h2>Consumíveis</h2>
+  {% for c in consumiveis %}
+    <p style="margin:0"><b>{{ c.consumivel.nome }}</b> ×{{ c.quantidade }} <span class="suave pequeno">
+      {% if c.consumivel.tipo == "vida" %}+{{ c.consumivel.valor_efeito }} de vida{% elif c.consumivel.tipo == "mana" %}+{{ c.consumivel.valor_efeito }} de mana{% else %}+{{ c.consumivel.valor_efeito }} de ataque até o fim da luta{% endif %}</span></p>
+  {% empty %}
+    <p class="suave">Você não tem consumíveis. Eles vêm dos baús da dungeon e se usam durante a luta.</p>
+  {% endfor %}
+</section>
+{% endblock %}

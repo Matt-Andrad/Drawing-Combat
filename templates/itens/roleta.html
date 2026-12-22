@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Roleta · Drawing &amp; Combat{% endblock %}
+{% block conteudo %}
+<h1 class="titulo-pagina">Roleta de armas</h1>
+<p>Cada giro custa {{ custo }} de ouro e entrega uma arma sorteada, com uma raridade que pode trazer títulos e habilidades. O ouro cai dos chefes da dungeon.</p>
+
+<section class="papel fita roleta-palco">
+  <form method="post">
+    {% csrf_token %}
+    <button class="botao grande" type="submit" {% if carteira.ouro < custo %}disabled{% endif %}>Girar por {{ custo }} de ouro</button>
+  </form>
+  {% if carteira.ouro < custo %}
+    <p class="pequeno suave" style="margin-top:10px">Você tem {{ carteira.ouro }} de ouro. Vença o chefe do 3º andar para ganhar mais.</p>
+  {% endif %}
+
+  {% if revelada %}
+    {% with eq=revelada %}
+    <div class="revelada">
+      {% include "itens/_item_revelada.html" %}
+    </div>
+    {% endwith %}
+  {% endif %}
+</section>
+
+{% if ultimos %}
+<div class="espaco"></div>
+<section class="papel">
+  <h2>Últimos giros</h2>
+  <ul class="habs">
+    {% for g in ultimos %}<li><span class="raridade r-{{ g.equipamento.raridade.chave }}">{{ g.equipamento.raridade.nome }}</span> {{ g.equipamento.nome }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

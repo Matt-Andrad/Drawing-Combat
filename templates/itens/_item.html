@@ -1,0 +1,23 @@
+<article class="papel item-card r-{{ eq.raridade.chave }}">
+  <img class="miniatura" src="{{ eq.imagem_url }}" alt="Desenho de {{ eq.nome }}">
+  <div>
+    <h3 style="margin-bottom:2px">{{ eq.nome }}</h3>
+    <span class="raridade">{{ eq.raridade.nome }}</span>
+    <span class="pequeno suave"> · {{ eq.item_modelo.categoria.nome|lower }} · {{ eq.maos_usadas|default:eq.item_modelo.maos }} mão{% if eq.item_modelo.maos != 1 %}s{% endif %}</span>
+  </div>
+  <ul class="habs">
+    {% for hab, titulo in eq.habs %}
+      <li><b>{{ hab.nome }}</b>{% if hab.custo_mana %} ({{ hab.custo_mana }} mana){% endif %}{% if titulo %} <span class="suave">de {{ titulo.nome }}</span>{% endif %}<br><span class="suave">{{ hab.descricao }}</span></li>
+    {% empty %}
+      <li class="suave">Esse item não dá habilidades.</li>
+    {% endfor %}
+  </ul>
+  <div class="linha">
+    {% if eq.equipado %}
+      <form method="post" action="{% url 'desequipar' personagem.pk eq.pk %}">{% csrf_token %}<button class="botao pequeno azul" type="submit">Guardar</button></form>
+    {% else %}
+      <form method="post" action="{% url 'equipar' personagem.pk eq.pk %}">{% csrf_token %}<button class="botao pequeno" type="submit">Equipar</button></form>
+    {% endif %}
+    <a class="botao pequeno verde" href="{% url 'desenhar' personagem.pk eq.pk %}">{% if eq.arte %}Redesenhar{% else %}Desenhar{% endif %}</a>
+  </div>
+</article>

@@ -1,0 +1,19 @@
+{% extends "contas/entrada_base.html" %}
+{% block titulo %}Criar conta · Drawing &amp; Combat{% endblock %}
+{% block miolo %}
+<h1>Crie sua conta</h1>
+<p>Você vai receber um código por e-mail para confirmar que o endereço é seu.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="erro">{{ form.non_field_errors.0 }}</p>{% endif %}
+  {% for campo in form %}
+  <div class="campo">
+    {{ campo.label_tag }}
+    {{ campo }}
+    {% for erro in campo.errors %}<p class="erro">{{ erro }}</p>{% endfor %}
+  </div>
+  {% endfor %}
+  <button class="botao" type="submit">Enviar código</button>
+</form>
+<p class="troca">Já tem conta? <a href="{% url 'entrar' %}">Entrar</a></p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load static %}
+{% block classe_main %}entrada{% endblock %}
+{% block conteudo %}
+<img class="logo-grande" src="{% static 'img/logo.png' %}" alt="Drawing &amp; Combat">
+<section class="papel fita">
+  {% block miolo %}{% endblock %}
+</section>
+{% endblock %}

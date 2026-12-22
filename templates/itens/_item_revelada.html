@@ -1,0 +1,18 @@
+<article class="papel item-card r-{{ eq.raridade.chave }}">
+  <img class="miniatura" src="{{ eq.imagem_url }}" alt="Arma sorteada">
+  <div>
+    <span class="raridade">{{ eq.raridade.nome }}</span>
+    <h2 style="margin:2px 0">{{ eq.nome }}</h2>
+    <span class="pequeno suave">{{ eq.item_modelo.categoria.nome }} · {{ eq.item_modelo.maos }} mão{% if eq.item_modelo.maos != 1 %}s{% endif %}</span>
+  </div>
+  <ul class="habs">
+    {% for hab, titulo in eq.habs %}
+      <li><b>{{ hab.nome }}</b>{% if hab.custo_mana %} ({{ hab.custo_mana }} mana){% endif %}<br><span class="suave">{{ hab.descricao }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="pequeno suave" style="margin:0">Ela já está na sua mochila. A arte é só sua: você pode desenhá-la do seu jeito.</p>
+  <div class="linha">
+    <a class="botao verde" href="{% url 'desenhar' personagem.pk eq.pk %}">Desenhar agora</a>
+    <form method="post" action="{% url 'equipar' personagem.pk eq.pk %}">{% csrf_token %}<button class="botao azul" type="submit">Equipar</button></form>
+  </div>
+</article>

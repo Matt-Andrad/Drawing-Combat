@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Seus personagens · Drawing &amp; Combat{% endblock %}
+{% block conteudo %}
+<h1 class="titulo-pagina">Seus personagens</h1>
+<p>Você pode ter até 3. Excluir um libera o espaço para criar outro.</p>
+<div class="grade">
+  {% for slot in slots %}
+    {% if slot.personagem %}
+    {% with p=slot.personagem %}
+    <article class="papel inclinado cartao-personagem">
+      <img class="sprite" src="{% static p.sprite.url %}" alt="">
+      <div>
+        <h3>{{ p.nome }}</h3>
+        <p class="pequeno">{{ p.raca.nome }} · {{ p.classe.nome }} · nível {{ p.nivel }}</p>
+        {% if p.situacao == "na_dungeon" %}<p><span class="etiqueta">Na dungeon</span></p>{% endif %}
+        {% if p.situacao == "ferido" %}<p><span class="etiqueta alerta">Ferido</span></p>{% endif %}
+        <p><a class="botao pequeno" href="{% url 'ficha' p.pk %}">Jogar</a></p>
+      </div>
+    </article>
+    {% endwith %}
+    {% else %}
+    <article class="papel vaga">
+      <h3>Espaço livre</h3>
+      <p class="suave pequeno">Aqui cabe mais um herói.</p>
+      <a class="botao" href="{% url 'personagem_novo' %}">Criar personagem</a>
+    </article>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

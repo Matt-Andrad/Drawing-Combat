@@ -1,0 +1,20 @@
+{% extends "contas/entrada_base.html" %}
+{% block titulo %}Confirmar e-mail · Drawing &amp; Combat{% endblock %}
+{% block miolo %}
+<h1>Digite o código</h1>
+<p>Se o e-mail <strong>{{ email }}</strong> puder receber a mensagem, o código chega em instantes e vale por 10 minutos.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="campo codigo">
+    {{ form.codigo.label_tag }}
+    {{ form.codigo }}
+    {% for erro in form.codigo.errors %}<p class="erro">{{ erro }}</p>{% endfor %}
+  </div>
+  <button class="botao" type="submit">Confirmar</button>
+</form>
+<form method="post" class="troca">
+  {% csrf_token %}
+  <button class="botao link" type="submit" name="reenviar" value="1">Enviar um código novo</button>
+</form>
+<p class="pequeno suave">Errou o e-mail? <a href="{% url 'cadastro' %}">Volte e cadastre de novo.</a></p>
+{% endblock %}

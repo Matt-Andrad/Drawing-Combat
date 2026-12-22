@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Cabana da Curandeira · Drawing &amp; Combat{% endblock %}
+{% block classe_main %}estreito{% endblock %}
+{% block conteudo %}
+<section class="papel fita">
+  <h1>Cabana da Curandeira</h1>
+  {% if ferido %}
+    <p>{{ personagem.nome }} chegou arrastando a arma. A Curandeira enfaixa tudo, sem cobrar nada.</p>
+    {% if derrota.recompensa.perdeu_prata %}<p class="pequeno suave">Na queda, {{ personagem.nome }} perdeu {{ derrota.recompensa.perdeu_prata }} prata.</p>{% endif %}
+    {% if derrota.recompensa.perdeu_item %}<p class="pequeno suave">O chefe levou: {{ derrota.recompensa.perdeu_item }}.</p>{% endif %}
+    <form method="post">{% csrf_token %}<button class="botao grande" type="submit">Pedir cuidados</button></form>
+  {% else %}
+    <p>{{ personagem.nome }} está inteiro. A Curandeira só serve chá e deseja boa sorte lá embaixo.</p>
+    <a class="botao" href="{% url 'dungeon' personagem.pk %}">Voltar à dungeon</a>
+  {% endif %}
+</section>
+{% endblock %}

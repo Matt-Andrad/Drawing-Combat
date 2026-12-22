@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}{{ personagem.nome }} · Drawing &amp; Combat{% endblock %}
+{% block conteudo %}
+{% if situacao == "na_dungeon" %}
+  <p class="aviso info">{{ personagem.nome }} está no meio de uma expedição. <a href="{% url 'luta' personagem.pk %}">Voltar para a luta</a></p>
+{% elif situacao == "ferido" %}
+  <p class="aviso erro">{{ personagem.nome }} está ferido. <a href="{% url 'curandeira' personagem.pk %}">Ir à Cabana da Curandeira</a> antes de voltar à dungeon.</p>
+{% endif %}
+
+<div class="ficha-topo">
+  <section class="papel fita retrato">
+    <img class="sprite" src="{% static personagem.sprite.url %}" alt="{{ personagem.nome }}">
+    <h1 style="margin-top:10px;font-size:2rem">{{ personagem.nome }}</h1>
+    <p class="pequeno" style="margin-bottom:8px">{{ personagem.raca.nome }} · {{ personagem.classe.nome }}</p>
+    <p class="nivel" style="margin:0">Nível {{ personagem.nivel }}</p>
+    <div class="barra xp" role="progressbar" aria-valuemin="0" aria-valuemax="{{ personagem.xp_necessario }}" aria-valuenow="{{ personagem.xp_atual }}" aria-label="Experiência"><i style="width: {{ xp_pct }}%"></i></div>
+    <p class="pequeno suave" style="margin-top:4px">{{ personagem.xp_atual }} de {{ personagem.xp_necessario }} para o próximo nível</p>
+  </section>
+
+  <section class="papel">
+    <h2>Atributos</h2>
+    {% if personagem.pontos_livres %}
+      <p class="aviso sucesso" style="margin-bottom:10px">Você tem <strong>{{ personagem.pontos_livres }}</strong> ponto{{ personagem.pontos_livres|pluralize }} para distribuir. Toque no + do atributo que quer melhorar.</p>
+    {% endif %}
+    <table class="tabela">
+      <thead><tr><th>Atributo</th><th class="num" style="font-family:var(--menu);font-size:.9rem">Total</th><th>De onde vem</th>{% if personagem.pontos_livres %}<th><span class="sr">Melhorar</span></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for a in atributos %}
+        <tr>
+          <th scope="row">{{ a.nome }}</th>
+          <td class="num">{{ a.total }}</td>
+          <td class="soma">base {{ a.base }}{% if a.raca %}, raça {{ a.raca|stringformat:"+d" }}{% endif %}{% if a.pontos %}, pontos {{ a.pontos }}×{{ a.ganho }}{% endif %}{% if a.itens %}, itens {{ a.itens|stringformat:"+d" }}{% endif %}</td>
+          {% if personagem.pontos_livres %}
+          <td>
+            <form method="post" action="{% url 'ponto' personagem.pk %}">{% csrf_token %}
+              <input type="hidden" name="chave" value="{{ a.chave }}">
+              <button class="botao verde pequeno mais-ponto" type="submit" aria-label="Pôr um ponto em {{ a.nome }}">+</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<div class="grade" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 22px;">
+  <section class="papel">
+    <h2>Nas mãos</h2>
+    {% for eq in equipados %}
+      <div class="item-linha" style="margin-bottom:10px">
+        <img src="{{ eq.imagem_url }}" alt="">
+        <div>
+          <h3>{{ eq.nome }}</h3>
+          <span class="raridade r-{{ eq.raridade.chave }}">{{ eq.raridade.nome }}</span>
+        </div>
+      </div>
+    {% empty %}
+      <p class="suave">Nenhum item equipado.</p>
+    {% endfor %}
+    <a class="botao azul pequeno" href="{% url 'mochila' personagem.pk %}">Abrir mochila</a>
+  </section>
+
+  <section class="papel">
+    <h2>Habilidades prontas</h2>
+    <p class="pequeno suave">Até 4 por vez. <b>Atacar</b> está sempre disponível e não ocupa vaga.</p>
+    <ul class="habs">
+      {% for e in escolhidas %}
+        <li><b>{{ e.habilidade.nome }}</b>{% if e.habilidade.custo_mana %} ({{ e.habilidade.custo_mana }} mana){% endif %}<br><span class="suave">{{ e.habilidade.descricao }}</span></li>
+      {% empty %}
+        <li class="suave">Nenhuma escolhida ainda.</li>
+      {% endfor %}
+    </ul>
+    <a class="botao azul pequeno" href="{% url 'mochila' personagem.pk %}#habilidades">Trocar habilidades</a>
+  </section>
+</div>
+
+<p class="linha">
+  <a class="botao grande" href="{% url 'dungeon' personagem.pk %}">Ir para a dungeon</a>
+  <a class="botao link" href="{% url 'personagem_excluir' personagem.pk %}">Excluir este personagem</a>
+</p>
+{% endblock %}
