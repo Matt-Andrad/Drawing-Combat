@@ -12,10 +12,9 @@ def _usa_supabase():
 
 def _cabecalhos():
     chave = settings.SUPABASE_SERVICE_KEY
-    cabecalhos = {"apikey": chave}
-    if chave.startswith("eyJ"):  # chave service_role antiga (JWT)
-        cabecalhos["Authorization"] = f"Bearer {chave}"
-    return cabecalhos
+    # O Storage exige o cabeçalho Authorization, tanto com a chave antiga (JWT)
+    # quanto com a nova (sb_secret_...): o gateway do Supabase aceita as duas assim.
+    return {"apikey": chave, "Authorization": f"Bearer {chave}"}
 
 
 def salvar(caminho, dados, tipo):
