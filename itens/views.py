@@ -1,4 +1,5 @@
 import json
+import logging
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -12,6 +13,8 @@ from personagens.acesso import personagem_do_jogador
 from . import armazenamento, services
 from .models import Equipamento, Giro
 from django.conf import settings
+
+logger = logging.getLogger(__name__)
 
 
 def _equipamento(personagem, eid):
@@ -143,7 +146,9 @@ def desenho_salvar(request, pk, eid):
         )
     except services.RegraViolada as erro:
         return JsonResponse({"ok": False, "erro": str(erro)}, status=400)
-    except Exception:
+    except Exception as erro:
+        corpo = getattr(getattr(erro, "response", None), "text", "")[:300]
+        logger.exception("Falha ao salvar desenho: %s %s", erro, corpo)
         return JsonResponse(
             {"ok": False, "erro": "Não conseguimos guardar o desenho agora. Tente de novo."}, status=502
         )
